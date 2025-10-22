@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eurl BENYOU TEC - Gestion personnelle</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f0f0f0;
+      }
+      header {
+        background: #004a65;
+        color: white;
+        padding: 1rem;
+        text-align: center;
+      }
+      nav {
+        background: #007bb5;
+        display: flex;
+        justify-content: center;
+      }
+      nav button {
+        flex: 1;
+        padding: 1rem;
+        color: white;
+        background: #007bb5;
+        border: none;
+        cursor: pointer;
+      }
+      nav button.active {
+        background: #004a65;
+      }
+      main {
+        max-width: 900px;
+        margin: 1rem auto;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+      }
+      section {
+        display: none;
+      }
+      section.active {
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 0.5rem;
+      }
+      th {
+        background: #007bb5;
+        color: white;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.5rem;
+        margin: 0.3rem 0 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Eurl BENYOU TEC - Logiciel de gestion personnelle</header>
+
+    <nav>
+      <button class="active" data-target="auth">Connexion</button>
+      <button data-target="dashboard" disabled>Tableau de Bord</button>
+      <button data-target="clients" disabled>Clients</button>
+      <button data-target="machines" disabled>Machines</button>
+      <button data-target="interventions" disabled>Interventions</button>
+      <button data-target="stocks" disabled>Stocks</button>
+      <button data-target="devis" disabled>Devis & Factures</button>
+    </nav>
+
+    <main>
+      <!-- Authentification -->
+      <section id="auth" class="active">
+        <h2>Connexion</h2>
+        <form id="loginForm">
+          <label for="username">Utilisateur :</label>
+          <input type="text" id="username" required />
+          <label for="password">Mot de passe :</label>
+          <input type="password" id="password" required />
+          <button type="submit">Se connecter</button>
+          <p id="loginError" style="color: red"></p>
+        </form>
+      </section>
+
+      <!-- Tableau de bord -->
+      <section id="dashboard">
+        <h2>Tableau de Bord</h2>
+        <p>
+          <strong>Nombre de clients :</strong> <span id="nbClients">0</span>
+        </p>
+        <p>
+          <strong>Machines enregistrées :</strong>
+          <span id="nbMachines">0</span>
+        </p>
+        <p>
+          <strong>Interventions planifiées :</strong>
+          <span id="nbInterventions">0</span>
+        </p>
+        <p>
+          <strong>Articles en stock bas :</strong>
+          <span id="nbStocksBas">0</span>
+        </p>
+      </section>
+
+      <!-- Gestion Clients -->
+      <section id="clients">
+        <h2>Clients</h2>
+        <form id="clientForm">
+          <input type="hidden" id="clientId" />
+          <label>Nom client :</label
+          ><input type="text" id="clientName" required />
+          <label>Contact :</label
+          ><input type="text" id="clientContact" required />
+          <label>Téléphone :</label
+          ><input type="text" id="clientPhone" required />
+          <button type="submit">Ajouter / Modifier</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Contact</th>
+              <th>Téléphone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientList"></tbody>
+        </table>
+      </section>
+
+      <!-- Gestion Machines -->
+      <section id="machines">
+        <h2>Machines à souder</h2>
+        <form id="machineForm">
+          <input type="hidden" id="machineId" />
+          <label>Modèle :</label
+          ><input type="text" id="machineModel" required />
+          <label>Numéro de série :</label
+          ><input type="text" id="machineSerial" required />
+          <label>État :</label>
+          <select id="machineState">
+            <option>En service</option>
+            <option>En maintenance</option>
+            <option>HS</option>
+          </select>
+          <button type="submit">Ajouter / Modifier</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>Modèle</th>
+              <th>Numéro de série</th>
+              <th>État</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="machineList"></tbody>
+        </table>
+      </section>
+
+      <!-- Suivi Interventions -->
+      <section id="interventions">
+        <h2>Interventions</h2>
+        <form id="interventionForm">
+          <input type="hidden" id="interventionId" />
+          <label>Client :</label
+          ><input type="text" id="interventionClient" required />
+          <label>Machine :</label
+          ><input type="text" id="interventionMachine" required />
+          <label>Date :</label
+          ><input type="date" id="interventionDate" required />
+          <label>Statut :</label>
+          <select id="interventionStatus">
+            <option>Planifiée</option>
+            <option>Réalisée</option>
+            <option>Annulée</option>
+          </select>
+          <button type="submit">Ajouter / Modifier</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Machine</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="interventionList"></tbody>
+        </table>
+      </section>
+
+      <!-- Gestion stocks -->
+      <section id="stocks">
+        <h2>Stocks</h2>
+        <form id="stockForm">
+          <input type="hidden" id="stockId" />
+          <label>Article :</label><input type="text" id="stockItem" required />
+          <label>Quantité :</label
+          ><input type="number" id="stockQty" required min="0" />
+          <label>Seuil d'alerte :</label
+          ><input type="number" id="stockAlert" required min="0" />
+          <button type="submit">Ajouter / Modifier</button>
+        </form>
+        <table>
+          <thead>
+            <tr>
+              <th>Article</th>
+              <th>Quantité</th>
+              <th>Seuil Alerte</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="stockList"></tbody>
+        </table>
+      </section>
+
+      <!-- Devis et factures -->
+      <section id="devis">
+        <h2>Devis & Factures</h2>
+        <!-- Pour simplifier, listes des documents créés -->
+        <p>Fonctionnalité à développer...</p>
+      </section>
+    </main>
+
+    <script>
+      // Données utilisateurs simples pour authentification
+      const users = [
+        { username: "admin", password: "admin123", role: "admin" },
+        { username: "tech", password: "tech123", role: "technicien" },
+      ];
+
+      let currentUser = null;
+
+      // Navigation entre sections avec gestion des boutons désactivés avant connexion
+      const navButtons = document.querySelectorAll("nav button");
+      const sections = document.querySelectorAll("main section");
+
+      function setActiveSection(id) {
+        sections.forEach((section) =>
+          section.classList.toggle("active", section.id === id)
+        );
+        navButtons.forEach((btn) => {
+          btn.classList.toggle(
+            "active",
+            btn.getAttribute("data-target") === id
+          );
+          btn.disabled = id === "auth" ? false : currentUser === null;
+        });
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!btn.disabled) setActiveSection(btn.getAttribute("data-target"));
+        });
+      });
+
+      setActiveSection("auth");
+
+      // Authentification simple
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = e.target.username.value.trim();
+        const password = e.target.password.value.trim();
+        const user = users.find(
+          (u) => u.username === username && u.password === password
+        );
+        if (user) {
+          currentUser = user;
+          document.getElementById("loginError").textContent = "";
+          navButtons.forEach((btn) => (btn.disabled = false));
+          setActiveSection("dashboard");
+          refreshDashboard();
+          refreshAllLists();
+        } else {
+          document.getElementById("loginError").textContent =
+            "Identifiants incorrects.";
+        }
+      });
+
+      // Stockage local utils génériques
+      function saveData(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+      function loadData(key) {
+        return JSON.parse(localStorage.getItem(key)) || [];
+      }
+
+      // ========== Gestion Clients ==========
+      const clientForm = document.getElementById("clientForm");
+      const clientListElem = document.getElementById("clientList");
+
+      clientForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let clients = loadData("clients");
+        const id = clientForm.clientId.value;
+        const newClient = {
+          id: id || Date.now().toString(),
+          name: clientForm.clientName.value.trim(),
+          contact: clientForm.clientContact.value.trim(),
+          phone: clientForm.clientPhone.value.trim(),
+        };
+        if (id) {
+          clients = clients.map((c) => (c.id === id ? newClient : c));
+        } else {
+          clients.push(newClient);
+        }
+        saveData("clients", clients);
+        clientForm.reset();
+        refreshClients();
+      });
+
+      function refreshClients() {
+        const clients = loadData("clients");
+        clientListElem.innerHTML = "";
+        clients.forEach((c) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${c.name}</td><td>${c.contact}</td><td>${c.phone}</td>
+        <td>
+          <button onclick="editClient('${c.id}')">Editer</button>
+          <button onclick="deleteClient('${c.id}')">Supprimer</button>
+        </td>`;
+          clientListElem.appendChild(tr);
+        });
+        refreshDashboard();
+      }
+      window.editClient = function (id) {
+        const clients = loadData("clients");
+        const client = clients.find((c) => c.id === id);
+        if (client) {
+          clientForm.clientId.value = client.id;
+          clientForm.clientName.value = client.name;
+          clientForm.clientContact.value = client.contact;
+          clientForm.clientPhone.value = client.phone;
+          setActiveSection("clients");
+        }
+      };
+      window.deleteClient = function (id) {
+        let clients = loadData("clients");
+        clients = clients.filter((c) => c.id !== id);
+        saveData("clients", clients);
+        refreshClients();
+      };
+
+      // ========== Gestion Machines ==========
+      const machineForm = document.getElementById("machineForm");
+      const machineListElem = document.getElementById("machineList");
+
+      machineForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let machines = loadData("machines");
+        const id = machineForm.machineId.value;
+        const newMachine = {
+          id: id || Date.now().toString(),
+          model: machineForm.machineModel.value.trim(),
+          serial: machineForm.machineSerial.value.trim(),
+          state: machineForm.machineState.value,
+        };
+        if (id) {
+          machines = machines.map((m) => (m.id === id ? newMachine : m));
+        } else {
+          machines.push(newMachine);
+        }
+        saveData("machines", machines);
+        machineForm.reset();
+        refreshMachines();
+      });
+
+      function refreshMachines() {
+        const machines = loadData("machines");
+        machineListElem.innerHTML = "";
+        machines.forEach((m) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${m.model}</td><td>${m.serial}</td><td>${m.state}</td>
+        <td>
+          <button onclick="editMachine('${m.id}')">Editer</button>
+          <button onclick="deleteMachine('${m.id}')">Supprimer</button>
+        </td>`;
+          machineListElem.appendChild(tr);
+        });
+        refreshDashboard();
+      }
+      window.editMachine = function (id) {
+        const machines = loadData("machines");
+        const machine = machines.find((m) => m.id === id);
+        if (machine) {
+          machineForm.machineId.value = machine.id;
+          machineForm.machineModel.value = machine.model;
+          machineForm.machineSerial.value = machine.serial;
+          machineForm.machineState.value = machine.state;
+          setActiveSection("machines");
+        }
+      };
+      window.deleteMachine = function (id) {
+        let machines = loadData("machines");
+        machines = machines.filter((m) => m.id !== id);
+        saveData("machines", machines);
+        refreshMachines();
+      };
+
+      // ========== Suivi interventions ==========
+      const interventionForm = document.getElementById("interventionForm");
+      const interventionListElem = document.getElementById("interventionList");
+
+      interventionForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let interventions = loadData("interventions");
+        const id = interventionForm.interventionId.value;
+        const newInterv = {
+          id: id || Date.now().toString(),
+          client: interventionForm.interventionClient.value.trim(),
+          machine: interventionForm.interventionMachine.value.trim(),
+          date: interventionForm.interventionDate.value,
+          status: interventionForm.interventionStatus.value,
+        };
+        if (id) {
+          interventions = interventions.map((i) =>
+            i.id === id ? newInterv : i
+          );
+        } else {
+          interventions.push(newInterv);
+        }
+        saveData("interventions", interventions);
+        interventionForm.reset();
+        refreshInterventions();
+      });
+
+      function refreshInterventions() {
+        const interventions = loadData("interventions");
+        interventionListElem.innerHTML = "";
+        interventions.forEach((i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${i.client}</td><td>${i.machine}</td><td>${i.date}</td><td>${i.status}</td>
+        <td>
+          <button onclick="editIntervention('${i.id}')">Editer</button>
+          <button onclick="deleteIntervention('${i.id}')">Supprimer</button>
+        </td>`;
+          interventionListElem.appendChild(tr);
+        });
+        refreshDashboard();
+      }
+      window.editIntervention = function (id) {
+        const interventions = loadData("interventions");
+        const intervention = interventions.find((i) => i.id === id);
+        if (intervention) {
+          interventionForm.interventionId.value = intervention.id;
+          interventionForm.interventionClient.value = intervention.client;
+          interventionForm.interventionMachine.value = intervention.machine;
+          interventionForm.interventionDate.value = intervention.date;
+          interventionForm.interventionStatus.value = intervention.status;
+          setActiveSection("interventions");
+        }
+      };
+      window.deleteIntervention = function (id) {
+        let interventions = loadData("interventions");
+        interventions = interventions.filter((i) => i.id !== id);
+        saveData("interventions", interventions);
+        refreshInterventions();
+      };
+
+      // ========== Gestion stocks ==========
+      const stockForm = document.getElementById("stockForm");
+      const stockListElem = document.getElementById("stockList");
+
+      stockForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        let stocks = loadData("stocks");
+        const id = stockForm.stockId.value;
+        const newStock = {
+          id: id || Date.now().toString(),
+          item: stockForm.stockItem.value.trim(),
+          qty: parseInt(stockForm.stockQty.value),
+          alert: parseInt(stockForm.stockAlert.value),
+        };
+        if (id) {
+          stocks = stocks.map((s) => (s.id === id ? newStock : s));
+        } else {
+          stocks.push(newStock);
+        }
+        saveData("stocks", stocks);
+        stockForm.reset();
+        refreshStocks();
+      });
+
+      function refreshStocks() {
+        const stocks = loadData("stocks");
+        stockListElem.innerHTML = "";
+        let countAlert = 0;
+        stocks.forEach((s) => {
+          const lowStock = s.qty <= s.alert;
+          if (lowStock) countAlert++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+        <td>${s.item}</td><td>${s.qty}</td><td>${s.alert}</td>
+        <td>
+          <button onclick="editStock('${s.id}')">Editer</button>
+          <button onclick="deleteStock('${s.id}')">Supprimer</button>
+          ${lowStock ? '<span style="color:red;">⚠️</span>' : ""}
+        </td>`;
+          stockListElem.appendChild(tr);
+        });
+        document.getElementById("nbStocksBas").textContent = countAlert;
+      }
+      window.editStock = function (id) {
+        const stocks = loadData("stocks");
+        const stock = stocks.find((s) => s.id === id);
+        if (stock) {
+          stockForm.stockId.value = stock.id;
+          stockForm.stockItem.value = stock.item;
+          stockForm.stockQty.value = stock.qty;
+          stockForm.stockAlert.value = stock.alert;
+          setActiveSection("stocks");
+        }
+      };
+      window.deleteStock = function (id) {
+        let stocks = loadData("stocks");
+        stocks = stocks.filter((s) => s.id !== id);
+        saveData("stocks", stocks);
+        refreshStocks();
+      };
+
+      // ========== Tableau de bord ==========
+      function refreshDashboard() {
+        const clients = loadData("clients");
+        const machines = loadData("machines");
+        const interventions = loadData("interventions");
+        const stocks = loadData("stocks");
+        const lowStockCount = stocks.filter((s) => s.qty <= s.alert).length;
+
+        document.getElementById("nbClients").textContent = clients.length;
+        document.getElementById("nbMachines").textContent = machines.length;
+        document.getElementById("nbInterventions").textContent =
+          interventions.filter((i) => i.status === "Planifiée").length;
+        document.getElementById("nbStocksBas").textContent = lowStockCount;
+      }
+
+      // Rafraîchir toutes les listes
+      function refreshAllLists() {
+        refreshClients();
+        refreshMachines();
+        refreshInterventions();
+        refreshStocks();
+      }
+    </script>
+  </body>
+</html>
